@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Community — Sana Ur Rahman | The Man Looking For Death</title>
   <meta name="description" content="Connect with readers, share thoughts, like posts, join conversations, and view member profiles." />
-  <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#07080d" />
   <link rel="icon" type="image/png" href="logo.png" sizes="192x192" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,28 +21,24 @@
 
   <header>
     <div class="container nav">
-      <div class="nav-auth-left" id="navAuthLeft">
-        <a href="signup.html" class="nav-signup-white">Sign Up</a>
-      </div>
       <div class="brand-wrap">
         <a href="index.html" class="brand-icon" aria-label="Home">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
         </a>
         <a href="index.html" class="brand-name">Sana Ur Rahman</a>
       </div>
-      <div class="nav-actions">
+      <div class="nav-actions" style="gap:8px;">
         <a href="index.html" class="nav-pill nav-pill-ghost">Book Home</a>
+        <div id="navAuthMount">
+          <a href="signup.html" class="nav-signup-white">Sign Up</a>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="comm-main">
     <div class="container">
-      <div id="commAuthGate" class="comm-empty-state" style="display:none;">
-        Checking your session...
-      </div>
-
-      <div id="commWorkspace" style="display:none;">
+      <div id="commWorkspace">
         <!-- Welcome Section -->
         <section class="comm-welcome-banner">
           <div>
@@ -51,10 +46,7 @@
             <h1>Welcome, <span id="commWelcomeName">Reader</span></h1>
             <p>Share your thoughts, explore perspectives, post images, and connect with members of the Sana Ur Rahman community.</p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="nav-pill nav-pill-ghost" onclick="switchCommTab('profile')">My Profile</button>
-            <button type="button" class="nav-pill nav-pill-ghost" onclick="logoutUser()">Logout</button>
-          </div>
+          <div id="commBannerActions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
         </section>
 
         <!-- Navigation Tabs -->
@@ -66,7 +58,8 @@
 
         <!-- TAB 1: COMMUNITY FEED -->
         <section id="tabFeed" class="comm-panel active">
-          <div class="comm-composer">
+          <!-- Shown only when logged in -->
+          <div class="comm-composer" id="commComposerBox" style="display:none;">
             <div id="composerStatus" class="auth-status-box"></div>
             <textarea id="postText" rows="3" maxlength="1000" placeholder="Share a thought, reflection, or question with the community..."></textarea>
 
@@ -86,6 +79,15 @@
             </div>
           </div>
 
+          <!-- Shown when browsing without account -->
+          <div class="comm-guest-composer-note" id="commGuestNote" style="display:none;">
+            <p>Want to share a post, like, or reply to readers? Create a free account or log in anytime.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="signup.html?next=community.html" class="c-action-btn c-btn-gold">Sign Up</a>
+              <a href="login.html?next=community.html" class="c-action-btn c-btn-ghost">Log In</a>
+            </div>
+          </div>
+
           <div id="communityFeedList" class="comm-feed-list">
             <div class="comm-empty-state">Loading community posts...</div>
           </div>
@@ -101,30 +103,40 @@
 
         <!-- TAB 3: USER PROFILE -->
         <section id="tabProfile" class="comm-panel">
-          <div class="info-glass-card">
-            <h2 class="sub-heading">My Profile</h2>
-            <p class="sub-muted">Update how other community members see your profile.</p>
-            <div id="profileStatus" class="auth-status-box"></div>
-            <form id="profileForm" class="auth-form">
-              <div class="auth-field">
-                <label for="profFullName">Full Name</label>
-                <input type="text" id="profFullName" required maxlength="60" />
-              </div>
-              <div class="auth-field">
-                <label for="profUsername">Username</label>
-                <input type="text" id="profUsername" required maxlength="24" />
-              </div>
-              <div class="auth-field">
-                <label for="profBio">Bio</label>
-                <textarea id="profBio" rows="3" maxlength="250" placeholder="Tell readers a little about yourself..." style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.13);background:rgba(7,9,15,0.86);color:#fff;font-family:inherit;font-size:16px;outline:none;"></textarea>
-              </div>
-              <button type="submit" id="saveProfileBtn" class="auth-submit-btn">Save Profile</button>
-            </form>
+          <div id="profileGuestView" class="comm-empty-state" style="display:none;">
+            <p style="margin-bottom:14px;">Sign up or log in to manage your community profile and view your posts.</p>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <a href="signup.html?next=community.html" class="c-action-btn c-btn-gold">Sign Up</a>
+              <a href="login.html?next=community.html" class="c-action-btn c-btn-ghost">Log In</a>
+            </div>
           </div>
 
-          <div style="margin-top:18px;">
-            <h3 class="sub-heading" style="margin-bottom:12px;">My Posts</h3>
-            <div id="myPostsList" class="comm-feed-list"></div>
+          <div id="profileMemberView" style="display:none;">
+            <div class="info-glass-card">
+              <h2 class="sub-heading">My Profile</h2>
+              <p class="sub-muted">Update how other community members see your profile.</p>
+              <div id="profileStatus" class="auth-status-box"></div>
+              <form id="profileForm" class="auth-form">
+                <div class="auth-field">
+                  <label for="profFullName">Full Name</label>
+                  <input type="text" id="profFullName" required maxlength="60" />
+                </div>
+                <div class="auth-field">
+                  <label for="profUsername">Username</label>
+                  <input type="text" id="profUsername" required maxlength="24" />
+                </div>
+                <div class="auth-field">
+                  <label for="profBio">Bio</label>
+                  <textarea id="profBio" rows="3" maxlength="250" placeholder="Tell readers a little about yourself..." style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.13);background:rgba(7,9,15,0.86);color:#fff;font-family:inherit;font-size:16px;outline:none;"></textarea>
+                </div>
+                <button type="submit" id="saveProfileBtn" class="auth-submit-btn">Save Profile</button>
+              </form>
+            </div>
+
+            <div style="margin-top:18px;">
+              <h3 class="sub-heading" style="margin-bottom:12px;">My Posts</h3>
+              <div id="myPostsList" class="comm-feed-list"></div>
+            </div>
           </div>
         </section>
       </div>

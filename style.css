@@ -114,7 +114,7 @@ header {
 @keyframes waCircleJumpDrop { 0% { transform: translate3d(0, -26px, 0) scale(0.25); opacity: 0; } 55% { transform: translate3d(0, 6px, 0) scale(1.1); opacity: 1; } 78% { transform: translate3d(0, -2px, 0) scale(0.97); opacity: 1; } 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; } }
 @keyframes waSlowLeftSway { 0%, 100% { transform: rotate(0.01deg); } 45% { transform: rotate(6.5deg); } 75% { transform: rotate(2.5deg); } }
 
-.nav-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.nav-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; position: relative; z-index: 98; }
 .nav-pill {
   display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px;
   border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: none;
@@ -124,13 +124,9 @@ header {
 .nav-pill-ghost { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); }
 .nav-pill-ep { background: linear-gradient(135deg, #00c46a, var(--ep)); color: #fff; box-shadow: 0 4px 16px var(--ep-glow); overflow: visible; }
 
-@media (max-width: 390px) {
-  .nav { gap: 5px; }
-  .brand-wrap { gap: 6px; }
-  .brand-icon { width: 28px; height: 28px; }
-  .nav-actions { gap: 5px; }
-  .nav-pill { padding: 6px 9px; font-size: 0.72rem; gap: 4px; }
-  .brand-name { font-size: 0.71rem; }
+@media (max-width: 360px) {
+  .nav-pill { padding: 7px 10px; font-size: 0.74rem; gap: 4px; }
+  .brand-name { font-size: 0.74rem; }
 }
 
 .nav-heart-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; }
@@ -611,7 +607,6 @@ header {
 .spinner { width: 38px; height: 38px; border: 3px solid rgba(212,175,55,0.22); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 12px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Clean Centered Bottom Reader Bar */
 .reader-bottom {
   position: relative; min-height: 52px; padding: 8px 12px;
   background: rgba(12,14,22,0.98); border-top: 1px solid var(--border);
@@ -634,32 +629,24 @@ header {
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* ==================================================
-   AUTH HEADER, COMMUNITY HERO CTA, COMMUNITY INTRO,
-   AUTH PAGES & COMMUNITY PAGE (ISOLATED STYLES)
+   AUTH HEADER (RIGHT), COMMUNITY HERO CTA,
+   COMMUNITY INTRO, AUTH PAGES & COMMUNITY PAGE
    ================================================== */
-
-.nav-auth-left {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  z-index: 98;
-}
 
 .nav-signup-white {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 14px;
+  padding: 8px 16px;
   border-radius: 999px;
   background: #ffffff;
   color: #07080d;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 800;
   letter-spacing: 0.2px;
   text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow: 0 6px 18px rgba(255, 255, 255, 0.16), 0 2px 8px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 6px 18px rgba(255, 255, 255, 0.18), 0 2px 8px rgba(0, 0, 0, 0.45);
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   white-space: nowrap;
 }
@@ -667,7 +654,7 @@ header {
 .nav-signup-white:hover {
   transform: translateY(-1px);
   background: #f3f6ff;
-  box-shadow: 0 10px 24px rgba(255, 255, 255, 0.26), 0 4px 12px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 24px rgba(255, 255, 255, 0.28), 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
 .nav-signup-white:active {
@@ -681,18 +668,18 @@ header {
 .nav-user-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px 5px 5px;
+  gap: 7px;
+  padding: 5px 11px 5px 5px;
   border-radius: 999px;
   background: #ffffff;
   color: #07080d;
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.94);
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(255, 255, 255, 0.15);
-  max-width: 140px;
+  box-shadow: 0 6px 18px rgba(255, 255, 255, 0.16);
+  max-width: 155px;
   transition: transform 0.2s ease;
 }
 
@@ -722,8 +709,9 @@ header {
 .nav-user-dropdown {
   position: absolute;
   top: calc(100% + 10px);
-  left: 0;
-  min-width: 210px;
+  right: 0;
+  left: auto;
+  min-width: 215px;
   background: linear-gradient(165deg, rgba(20, 24, 38, 0.98), rgba(10, 12, 20, 0.99));
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 16px;
@@ -793,18 +781,6 @@ header {
 .nav-dd-logout:hover {
   background: rgba(239, 68, 68, 0.16);
   color: #fecaca;
-}
-
-@media (max-width: 390px) {
-  .nav-signup-white {
-    padding: 6px 10px;
-    font-size: 0.72rem;
-  }
-  .nav-user-btn {
-    max-width: 96px;
-    padding: 4px 7px 4px 4px;
-    font-size: 0.71rem;
-  }
 }
 
 .community-hero-cta-wrap {
@@ -1298,6 +1274,25 @@ header {
   font-size: 0.88rem;
   color: #cbd5e1;
   line-height: 1.55;
+}
+
+.comm-guest-composer-note {
+  background: linear-gradient(165deg, rgba(22, 25, 38, 0.9), rgba(11, 13, 21, 0.95));
+  border: 1px solid rgba(96, 165, 250, 0.24);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.comm-guest-composer-note p {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  line-height: 1.5;
 }
 
 .comm-tabs {

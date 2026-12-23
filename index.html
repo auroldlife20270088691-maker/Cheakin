@@ -64,10 +64,6 @@
 
   <header>
     <div class="container nav">
-      <div class="nav-auth-left" id="navAuthLeft">
-        <a href="signup.html" class="nav-signup-white">Sign Up</a>
-      </div>
-
       <div class="brand-wrap">
         <div class="brand-icon-anchor">
           <a href="#aboutAuthor" onclick="scrollToSection(event, 'aboutAuthor')" class="brand-icon" aria-label="Sana Ur Rahman">
@@ -86,17 +82,8 @@
         <a href="#aboutAuthor" onclick="scrollToSection(event, 'aboutAuthor')" class="brand-name">Sana Ur Rahman</a>
       </div>
 
-      <div class="nav-actions">
-        <button class="nav-pill nav-pill-ghost" onclick="openReaderWithAd()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          Read
-        </button>
-        <button class="nav-pill nav-pill-ep" onclick="openDonate()">
-          <span class="nav-heart-wrap" id="navHeartWrap">
-            <svg class="nav-heart-icon is-white" id="navDonateHeart" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-          </span>
-          <span>Donate</span>
-        </button>
+      <div class="nav-actions" id="navAuthMount">
+        <a href="signup.html" class="nav-signup-white">Sign Up</a>
       </div>
     </div>
   </header>
@@ -147,10 +134,10 @@
           </div>
 
           <div class="community-hero-cta-wrap">
-            <button type="button" class="btn-community-hero" onclick="handleCommunityNavigation()">
+            <a href="community.html" class="btn-community-hero" style="text-decoration:none;">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               <span>Join Our Community</span>
-            </button>
+            </a>
           </div>
 
           <div class="continue-box" id="continueBox">
@@ -284,10 +271,10 @@
           </div>
 
           <div class="community-intro-cta">
-            <button type="button" class="btn-community-primary" onclick="handleCommunityNavigation()">
+            <a href="community.html" class="btn-community-primary" style="text-decoration:none;">
               <span>Join the Community</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </button>
+            </a>
             <p class="community-supporting-text">Create your free account and become part of our community.</p>
           </div>
         </div>
@@ -459,7 +446,7 @@
       <div class="footer-links">
         <a href="#homeTop" onclick="scrollToSection(event, 'homeTop')">Home</a>
         <a href="#aboutBook" onclick="scrollToSection(event, 'aboutBook')">About Book</a>
-        <a href="#communityIntro" onclick="scrollToSection(event, 'communityIntro')">Community</a>
+        <a href="community.html">Community</a>
         <a href="#bookQuotes" onclick="scrollToSection(event, 'bookQuotes')">Quotes</a>
         <a href="#readerReviews" onclick="scrollToSection(event, 'readerReviews')">Reviews</a>
         <a href="#aboutAuthor" onclick="scrollToSection(event, 'aboutAuthor')">Author</a>

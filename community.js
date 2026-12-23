@@ -66,9 +66,13 @@
     document.querySelectorAll(".comm-tab-btn").forEach(function (btn) {
       btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
     });
-    document.getElementById("tabFeed").classList.toggle("active", tabName === "feed");
-    document.getElementById("tabMembers").classList.toggle("active", tabName === "members");
-    document.getElementById("tabProfile").classList.toggle("active", tabName === "profile");
+    var tabFeed = document.getElementById("tabFeed");
+    var tabMembers = document.getElementById("tabMembers");
+    var tabProfile = document.getElementById("tabProfile");
+
+    if (tabFeed) tabFeed.classList.toggle("active", tabName === "feed");
+    if (tabMembers) tabMembers.classList.toggle("active", tabName === "members");
+    if (tabProfile) tabProfile.classList.toggle("active", tabName === "profile");
 
     if (tabName === "members") loadMembers();
     if (tabName === "profile") renderMyPosts();
@@ -107,6 +111,11 @@
   }
 
   window.publishCommunityPost = async function () {
+    if (!currentUser) {
+      toast("Please Sign Up or Log In to publish a post.");
+      return;
+    }
+
     clearBox("composerStatus");
     var textEl = document.getElementById("postText");
     var btn = document.getElementById("publishPostBtn");
@@ -160,6 +169,8 @@
 
   async function loadCommunityFeed() {
     var feedEl = document.getElementById("communityFeedList");
+    if (!feedEl) return;
+
     var res = await client
       .from("community_posts")
       .select(
@@ -205,11 +216,11 @@
     return topLevel
       .map(function (c) {
         var cAuthor = (c.profiles && c.profiles.full_name) || "Member";
-        var canDelete = c.user_id === currentUser.id;
+        var canDelete = currentUser && c.user_id === currentUser.id;
         var repliesHtml = (repliesByParent[c.id] || [])
           .map(function (r) {
             var rAuthor = (r.profiles && r.profiles.full_name) || "Member";
-            var canDelReply = r.user_id === currentUser.id;
+            var canDelReply = currentUser && r.user_id === currentUser.id;
             return (
               '<div class="comm-comment-item comm-reply-item">' +
                 '<div class="comm-comment-head">' +
@@ -232,16 +243,18 @@
               "<span>" + esc(formatDate(c.created_at)) + "</span>" +
             "</div>" +
             '<div class="comm-comment-text">' + esc(c.content) + "</div>" +
-            '<div class="comm-comment-actions">' +
-              '<button type="button" class="comm-mini-link" data-action="toggle-reply" data-post-id="' + esc(post.id) + '" data-comment-id="' + esc(c.id) + '">Reply</button>' +
-              (canDelete
-                ? '<button type="button" class="comm-mini-link danger" data-action="delete-comment" data-comment-id="' + esc(c.id) + '">Delete</button>'
-                : "") +
-            "</div>" +
-            '<form class="comm-comment-form reply-form" id="replyForm-' + esc(c.id) + '" data-post-id="' + esc(post.id) + '" data-parent-id="' + esc(c.id) + '" style="display:none;margin-top:8px;">' +
-              '<input type="text" maxlength="400" placeholder="Write a reply..." required />' +
-              '<button type="submit">Reply</button>' +
-            "</form>" +
+            (currentUser
+              ? '<div class="comm-comment-actions">' +
+                  '<button type="button" class="comm-mini-link" data-action="toggle-reply" data-post-id="' + esc(post.id) + '" data-comment-id="' + esc(c.id) + '">Reply</button>' +
+                  (canDelete
+                    ? '<button type="button" class="comm-mini-link danger" data-action="delete-comment" data-comment-id="' + esc(c.id) + '">Delete</button>'
+                    : "") +
+                "</div>" +
+                '<form class="comm-comment-form reply-form" id="replyForm-' + esc(c.id) + '" data-post-id="' + esc(post.id) + '" data-parent-id="' + esc(c.id) + '" style="display:none;margin-top:8px;">' +
+                  '<input type="text" maxlength="400" placeholder="Write a reply..." required />' +
+                  '<button type="submit">Reply</button>' +
+                "</form>"
+              : "") +
             repliesHtml +
           "</div>"
         );
@@ -264,10 +277,17 @@
         var username = prof.username || "member";
         var initial = name.trim().charAt(0).toUpperCase() || "M";
         var likes = post.post_likes || [];
-        var userLiked = likes.some(function (l) { return l.user_id === currentUser.id; });
+        var userLiked = currentUser ? likes.some(function (l) { return l.user_id === currentUser.id; }) : false;
         var comments = post.post_comments || [];
-        var isOwner = post.user_id === currentUser.id;
+        var isOwner = currentUser && post.user_id === currentUser.id;
         var imgUrl = safeHttpUrl(post.image_url);
+
+        var commentFormHtml = currentUser
+          ? '<form class="comm-comment-form" data-post-id="' + esc(post.id) + '">' +
+              '<input type="text" maxlength="500" placeholder="Write a comment..." required />' +
+              '<button type="submit">Post</button>' +
+            "</form>"
+          : '<div style="font-size:0.8rem;color:#93c5fd;padding-top:4px;"><a href="login.html?next=community.html" style="color:#f7d97e;font-weight:700;">Log in</a> or <a href="signup.html?next=community.html" style="color:#f7d97e;font-weight:700;">Sign up</a> to write a comment.</div>';
 
         return (
           '<article class="comm-post-card" data-post-id="' + esc(post.id) + '">' +
@@ -296,10 +316,7 @@
             "</div>" +
             '<div class="comm-comments-box" id="commentsBox-' + esc(post.id) + '">' +
               renderCommentsMarkup(post) +
-              '<form class="comm-comment-form" data-post-id="' + esc(post.id) + '">' +
-                '<input type="text" maxlength="500" placeholder="Write a comment..." required />' +
-                '<button type="submit">Post</button>' +
-              "</form>" +
+              commentFormHtml +
             "</div>" +
           "</article>"
         );
@@ -320,6 +337,8 @@
 
   async function loadMembers() {
     var grid = document.getElementById("membersGrid");
+    if (!grid) return;
+
     var res = await client
       .from("profiles")
       .select("id, full_name, username, bio, created_at")
@@ -337,7 +356,7 @@
     var grid = document.getElementById("membersGrid");
     if (!grid) return;
     if (!list || list.length === 0) {
-      grid.innerHTML = '<div class="comm-empty-state">No community members found matching your search.</div>';
+      grid.innerHTML = '<div class="comm-empty-state">No community members found yet.</div>';
       return;
     }
     grid.innerHTML = list
@@ -384,6 +403,90 @@
     document.getElementById("memberModalOverlay").classList.remove("open");
   };
 
+  function setupMemberSearch() {
+    var input = document.getElementById("memberSearchInput");
+    if (!input) return;
+    input.addEventListener("input", function () {
+      var q = input.value.trim().toLowerCase();
+      if (!q) {
+        renderMembersList(allMembers);
+        return;
+      }
+      var filtered = allMembers.filter(function (m) {
+        var name = (m.full_name || "").toLowerCase();
+        var uname = (m.username || "").toLowerCase();
+        return name.indexOf(q) !== -1 || uname.indexOf(q) !== -1;
+      });
+      renderMembersList(filtered);
+    });
+  }
+
+  function setupProfileForm() {
+    var form = document.getElementById("profileForm");
+    if (!form || !currentUser) return;
+
+    if (currentProfile) {
+      document.getElementById("profFullName").value = currentProfile.full_name || "";
+      document.getElementById("profUsername").value = currentProfile.username || "";
+      document.getElementById("profBio").value = currentProfile.bio || "";
+    }
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      clearBox("profileStatus");
+
+      var fullName = document.getElementById("profFullName").value.trim();
+      var username = document.getElementById("profUsername").value.trim().toLowerCase();
+      var bio = document.getElementById("profBio").value.trim();
+      var btn = document.getElementById("saveProfileBtn");
+
+      if (fullName.length < 2) {
+        showBox("profileStatus", "Full name must be at least 2 characters.", "error");
+        return;
+      }
+      if (!/^[a-z0-9_]{3,24}$/.test(username)) {
+        showBox("profileStatus", "Username must be 3–24 characters using only lowercase letters, numbers, or underscores.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        var res = await client
+          .from("profiles")
+          .update({
+            full_name: fullName,
+            username: username,
+            bio: bio
+          })
+          .eq("id", currentUser.id)
+          .select("id, full_name, username, bio, avatar_url")
+          .single();
+
+        if (res.error) {
+          showBox("profileStatus", res.error.message, "error");
+          return;
+        }
+
+        currentProfile = res.data;
+        document.getElementById("commWelcomeName").textContent = currentProfile.full_name || "Reader";
+        await client.auth.updateUser({
+          data: { full_name: fullName, username: username }
+        });
+
+        showBox("profileStatus", "Profile updated successfully!", "success");
+        toast("Profile saved!");
+        await loadCommunityFeed();
+      } catch (err) {
+        showBox("profileStatus", err.message || "Unable to update profile.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Profile";
+      }
+    });
+  }
+
   function setupDelegatedActions() {
     document.addEventListener("click", async function (e) {
       var target = e.target.closest("[data-action]");
@@ -401,12 +504,20 @@
         var box = card ? card.querySelector(".comm-comments-box") : document.getElementById("commentsBox-" + postId);
         if (box) box.classList.toggle("open");
       } else if (action === "toggle-reply" && commentId) {
+        if (!currentUser) {
+          toast("Please Sign Up or Log In to reply.");
+          return;
+        }
         var cardEl = target.closest(".comm-post-card");
         var rForm = cardEl ? cardEl.querySelector("#replyForm-" + commentId) : document.getElementById("replyForm-" + commentId);
         if (rForm) {
           rForm.style.display = rForm.style.display === "none" ? "flex" : "none";
         }
       } else if (action === "toggle-like" && postId) {
+        if (!currentUser) {
+          toast("Please Sign Up or Log In to like posts.");
+          return;
+        }
         var isLiked = target.getAttribute("data-liked") === "1";
         target.disabled = true;
         if (isLiked) {
@@ -416,4 +527,136 @@
         }
         await loadCommunityFeed();
       } else if (action === "delete-post" && postId) {
-        await client.
+        if (!currentUser) return;
+        if (!window.confirm("Delete this post?")) return;
+        var delPost = await client
+          .from("community_posts")
+          .delete()
+          .eq("id", postId)
+          .eq("user_id", currentUser.id);
+        if (delPost.error) {
+          toast("Could not delete post: " + delPost.error.message);
+        } else {
+          toast("Post deleted.");
+          await loadCommunityFeed();
+        }
+      } else if (action === "delete-comment" && commentId) {
+        if (!currentUser) return;
+        var delCom = await client
+          .from("post_comments")
+          .delete()
+          .eq("id", commentId)
+          .eq("user_id", currentUser.id);
+        if (delCom.error) {
+          toast("Could not delete comment: " + delCom.error.message);
+        } else {
+          toast("Comment deleted.");
+          await loadCommunityFeed();
+        }
+      }
+    });
+
+    document.addEventListener("submit", async function (e) {
+      var form = e.target.closest(".comm-comment-form");
+      if (!form) return;
+      e.preventDefault();
+
+      if (!currentUser) {
+        toast("Please Sign Up or Log In to comment.");
+        return;
+      }
+
+      var postId = form.getAttribute("data-post-id");
+      var parentId = form.getAttribute("data-parent-id") || null;
+      var input = form.querySelector("input");
+      var btn = form.querySelector("button");
+      var text = input ? input.value.trim() : "";
+
+      if (!text || !postId) return;
+
+      btn.disabled = true;
+      var ins = await client.from("post_comments").insert({
+        post_id: postId,
+        user_id: currentUser.id,
+        parent_id: parentId,
+        content: text
+      });
+      btn.disabled = false;
+
+      if (ins.error) {
+        toast("Comment failed: " + ins.error.message);
+        return;
+      }
+
+      input.value = "";
+      await loadCommunityFeed();
+      document.querySelectorAll('#commentsBox-' + postId + ', .comm-post-card[data-post-id="' + postId + '"] .comm-comments-box').forEach(function (box) {
+        box.classList.add("open");
+      });
+    });
+  }
+
+  async function initCommunityPage() {
+    client = window.getSupabaseClient();
+    if (!client) {
+      document.getElementById("communityFeedList").innerHTML =
+        '<div class="comm-empty-state">Supabase is not configured. Please check supabase-config.js.</div>';
+      return;
+    }
+
+    var res = await client.auth.getSession();
+    var session = res.data ? res.data.session : null;
+    currentUser = session && session.user ? session.user : null;
+
+    var bannerActions = document.getElementById("commBannerActions");
+    var composerBox = document.getElementById("commComposerBox");
+    var guestNote = document.getElementById("commGuestNote");
+    var profileGuestView = document.getElementById("profileGuestView");
+    var profileMemberView = document.getElementById("profileMemberView");
+
+    if (currentUser) {
+      if (typeof window.fetchCurrentProfile === "function") {
+        currentProfile = await window.fetchCurrentProfile(client, currentUser);
+      }
+      var welcomeName =
+        (currentProfile && currentProfile.full_name) ||
+        (currentUser.user_metadata && currentUser.user_metadata.full_name) ||
+        currentUser.email.split("@")[0];
+      document.getElementById("commWelcomeName").textContent = welcomeName;
+
+      if (composerBox) composerBox.style.display = "block";
+      if (guestNote) guestNote.style.display = "none";
+      if (profileGuestView) profileGuestView.style.display = "none";
+      if (profileMemberView) profileMemberView.style.display = "block";
+      if (bannerActions) {
+        bannerActions.innerHTML =
+          '<button type="button" class="nav-pill nav-pill-ghost" onclick="switchCommTab(\'profile\')">My Profile</button>' +
+          '<button type="button" class="nav-pill nav-pill-ghost" onclick="logoutUser()">Logout</button>';
+      }
+      setupImagePicker();
+      setupProfileForm();
+    } else {
+      document.getElementById("commWelcomeName").textContent = "Reader";
+      if (composerBox) composerBox.style.display = "none";
+      if (guestNote) guestNote.style.display = "flex";
+      if (profileGuestView) profileGuestView.style.display = "block";
+      if (profileMemberView) profileMemberView.style.display = "none";
+      if (bannerActions) {
+        bannerActions.innerHTML =
+          '<a href="signup.html?next=community.html" class="nav-signup-white">Sign Up</a>' +
+          '<a href="login.html?next=community.html" class="nav-pill nav-pill-ghost">Log In</a>';
+      }
+    }
+
+    setupMemberSearch();
+    setupDelegatedActions();
+
+    if (window.location.hash === "#profile") {
+      window.switchCommTab("profile");
+    }
+
+    await loadCommunityFeed();
+  }
+
+  document.addEventListener("DOMContentLoaded", initCommunityPage);
+})();

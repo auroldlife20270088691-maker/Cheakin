@@ -84,7 +84,7 @@
   }
 
   function renderHeaderAuth(session, profile) {
-    var mount = document.getElementById("navAuthLeft");
+    var mount = document.getElementById("navAuthMount");
     if (!mount) return;
 
     if (!session || !session.user) {
@@ -150,22 +150,12 @@
     renderHeaderAuth(null, null);
     notifyToast("Logged out successfully.");
     if (window.location.pathname.indexOf("community.html") !== -1) {
-      window.location.href = "index.html";
+      window.location.reload();
     }
   };
 
-  window.handleCommunityNavigation = async function () {
-    var client = window.getSupabaseClient();
-    if (!client) {
-      window.location.href = "login.html?next=community.html";
-      return;
-    }
-    var res = await client.auth.getSession();
-    if (res.data && res.data.session) {
-      window.location.href = "community.html";
-    } else {
-      window.location.href = "login.html?next=community.html";
-    }
+  window.handleCommunityNavigation = function () {
+    window.location.href = "community.html";
   };
 
   async function initAuthPages() {
