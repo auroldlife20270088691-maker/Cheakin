@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Community — Sana Ur Rahman | The Man Looking For Death</title>
+  <meta name="description" content="Connect with readers, share thoughts, like posts, join conversations, and view member profiles." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#07080d" />
+  <link rel="icon" type="image/png" href="logo.png" sizes="192x192" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="particles" aria-hidden="true">
+    <div class="particle" style="width:5px;height:5px;left:16%;animation-duration:12s;"></div>
+    <div class="particle" style="width:4px;height:4px;left:52%;animation-duration:14s;animation-delay:2s;"></div>
+    <div class="particle" style="width:6px;height:6px;left:85%;animation-duration:11s;animation-delay:1s;"></div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <div class="nav-auth-left" id="navAuthLeft">
+        <a href="signup.html" class="nav-signup-white">Sign Up</a>
+      </div>
+      <div class="brand-wrap">
+        <a href="index.html" class="brand-icon" aria-label="Home">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        </a>
+        <a href="index.html" class="brand-name">Sana Ur Rahman</a>
+      </div>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-pill nav-pill-ghost">Book Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="comm-main">
+    <div class="container">
+      <div id="commAuthGate" class="comm-empty-state" style="display:none;">
+        Checking your session...
+      </div>
+
+      <div id="commWorkspace" style="display:none;">
+        <!-- Welcome Section -->
+        <section class="comm-welcome-banner">
+          <div>
+            <span class="community-badge">READERS COMMUNITY</span>
+            <h1>Welcome, <span id="commWelcomeName">Reader</span></h1>
+            <p>Share your thoughts, explore perspectives, post images, and connect with members of the Sana Ur Rahman community.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="nav-pill nav-pill-ghost" onclick="switchCommTab('profile')">My Profile</button>
+            <button type="button" class="nav-pill nav-pill-ghost" onclick="logoutUser()">Logout</button>
+          </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <div class="comm-tabs" role="tablist">
+          <button type="button" class="comm-tab-btn active" data-tab="feed" onclick="switchCommTab('feed')">Community Feed</button>
+          <button type="button" class="comm-tab-btn" data-tab="members" onclick="switchCommTab('members')">Members</button>
+          <button type="button" class="comm-tab-btn" data-tab="profile" onclick="switchCommTab('profile')">My Profile</button>
+        </div>
+
+        <!-- TAB 1: COMMUNITY FEED -->
+        <section id="tabFeed" class="comm-panel active">
+          <div class="comm-composer">
+            <div id="composerStatus" class="auth-status-box"></div>
+            <textarea id="postText" rows="3" maxlength="1000" placeholder="Share a thought, reflection, or question with the community..."></textarea>
+
+            <div class="comm-image-preview" id="postImagePreviewWrap">
+              <img id="postImagePreview" src="" alt="Selected preview" />
+              <button type="button" class="comm-remove-img" onclick="clearSelectedImage()">Remove</button>
+            </div>
+
+            <div class="comm-composer-actions">
+              <label class="comm-upload-label" for="postImageInput">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>Add Image</span>
+                <input type="file" id="postImageInput" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" />
+              </label>
+
+              <button type="button" id="publishPostBtn" class="auth-submit-btn" style="width:auto;padding:11px 22px;" onclick="publishCommunityPost()">Publish Post</button>
+            </div>
+          </div>
+
+          <div id="communityFeedList" class="comm-feed-list">
+            <div class="comm-empty-state">Loading community posts...</div>
+          </div>
+        </section>
+
+        <!-- TAB 2: MEMBERS & SEARCH -->
+        <section id="tabMembers" class="comm-panel">
+          <input type="search" id="memberSearchInput" class="comm-members-search" placeholder="Search members by name or @username..." />
+          <div id="membersGrid" class="comm-members-grid">
+            <div class="comm-empty-state">Loading members...</div>
+          </div>
+        </section>
+
+        <!-- TAB 3: USER PROFILE -->
+        <section id="tabProfile" class="comm-panel">
+          <div class="info-glass-card">
+            <h2 class="sub-heading">My Profile</h2>
+            <p class="sub-muted">Update how other community members see your profile.</p>
+            <div id="profileStatus" class="auth-status-box"></div>
+            <form id="profileForm" class="auth-form">
+              <div class="auth-field">
+                <label for="profFullName">Full Name</label>
+                <input type="text" id="profFullName" required maxlength="60" />
+              </div>
+              <div class="auth-field">
+                <label for="profUsername">Username</label>
+                <input type="text" id="profUsername" required maxlength="24" />
+              </div>
+              <div class="auth-field">
+                <label for="profBio">Bio</label>
+                <textarea id="profBio" rows="3" maxlength="250" placeholder="Tell readers a little about yourself..." style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.13);background:rgba(7,9,15,0.86);color:#fff;font-family:inherit;font-size:16px;outline:none;"></textarea>
+              </div>
+              <button type="submit" id="saveProfileBtn" class="auth-submit-btn">Save Profile</button>
+            </form>
+          </div>
+
+          <div style="margin-top:18px;">
+            <h3 class="sub-heading" style="margin-bottom:12px;">My Posts</h3>
+            <div id="myPostsList" class="comm-feed-list"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- MEMBER PROFILE MODAL -->
+  <div class="donate-overlay" id="memberModalOverlay" onclick="if(event.target===this) closeMemberModal()">
+    <div class="donate-modal" style="border-color:rgba(96,165,250,0.42);">
+      <button type="button" class="modal-close" onclick="closeMemberModal()" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div style="text-align:center;">
+        <div class="comm-avatar" id="modalMemberAvatar" style="width:64px;height:64px;font-size:1.45rem;margin:0 auto 12px;">U</div>
+        <h2 id="modalMemberName" style="color:#fff;font-size:1.25rem;margin-bottom:4px;">Member</h2>
+        <p id="modalMemberUsername" style="color:#93c5fd;font-size:0.86rem;font-weight:700;margin-bottom:12px;">@username</p>
+        <p id="modalMemberBio" style="color:#cbd5e1;font-size:0.88rem;line-height:1.6;"></p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="pro-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <h3 class="serif">The Man Looking For Death</h3>
+        <p>Official Digital Edition by <strong>Sana Ur Rahman</strong></p>
+      </div>
+      <div class="footer-copy">© <span id="year"></span> <strong>Sana Ur Rahman</strong> — All Rights Reserved</div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast">Notice</div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="community.js"></script>
+</body>
+</html>
